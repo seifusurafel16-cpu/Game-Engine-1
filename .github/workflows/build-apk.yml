@@ -1,0 +1,90 @@
+name: Build Debug APK
+
+on:
+  push:
+    branches:
+      - main
+  workflow_dispatch:
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Set up Java 17
+        uses: actions/setup-java@v4
+        with:
+          distribution: 'temurin'
+          java-version: '17'
+
+      - name: Verify Java environment
+        run: |
+          echo "Verifying Java environment..."
+          java -version
+          echo "JAVA_HOME: $JAVA_HOME"
+          JAVA_MAJOR_VERSION=$(java -version 2>&1 | grep -oP 'version "\K[0-9]+' | head -1)
+          echo "Java major version: $JAVA_MAJOR_VERSION"
+          if [ "$JAVA_MAJOR_VERSION" -lt 17 ]; then
+            echo "ERROR: Java version must be 17 or newer"
+            exit 1
+          fi
+          echo "✓ Java 17+ verified"
+
+      - name: Set up Gradle 9.3.1
+        uses: gradle/actions/setup-gradle@v3
+        with:
+          gradle-version: '9.3.1'
+
+      - name: Create temporary debug keystore
+        run: |
+          echo "Checking for existing debug keystore..."
+          if [ -f "./debug.keystore" ]; then
+            echo "✓ debug.keystore already exists"
+          else
+            echo "Generating debug keystore..."
+            keytool -genkeypair -v \
+              -keystore ./debug.keystore \
+              -keyalg RSA \
+              -keysize 2048 \
+              -validity 10000 \
+              -alias androiddebugkey \
+              -keypass android \
+              -storepass android \
+              -dname "CN=Android Debug,O=Android,C=US"
+            
+            if [ -f "./debug.keystore" ]; then
+              echo "✓ debug.keystore generated successfully"
+            else
+              echo "ERROR: Failed to create debug.keystore"
+              exit 1
+            fi
+          fi
+
+      - name: Build debug APK
+        run: |
+          gradle :app:assembleDebug --stacktrace --no-daemon
+
+      - name: Verify debug APK exists
+        run: |
+          APK_PATH="app/build/outputs/apk/debug/app-debug.apk"
+          
+          if [ -f "$APK_PATH" ]; then
+            echo "✓ Debug APK found at: $APK_PATH"
+            ls -lh "$APK_PATH"
+          else
+            echo "ERROR: Debug APK not found at $APK_PATH"
+            echo "Searching for APKs in app/build/outputs/apk..."
+            find app/build/outputs/apk -type f -name "*.apk" 2>/dev/null || echo "No APKs found"
+            exit 1
+          fi
+
+      - name: Upload debug APK artifact
+        if: success()
+        uses: actions/upload-artifact@v4
+        with:
+          name: app-debug-apk
+          path: app/build/outputs/apk/debug/app-debug.apk
+          if-no-files-found: error
