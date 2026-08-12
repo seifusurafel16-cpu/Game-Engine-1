@@ -1,21 +1,25 @@
 #pragma once
 
-#include <map>
 #include <string>
+#include <map>
+#include <memory>
+#include <GLES3/gl3.h>
 
-#include "Shader.h"
+namespace GameEngine {
 
 class ResourceManager {
 public:
     ResourceManager();
     ~ResourceManager();
 
-    Shader* loadShader(const std::string& name,
-                       const std::string& vertexSource,
-                       const std::string& fragmentSource);
-    Shader* getShader(const std::string& name);
-    void clear();
+    GLuint loadTexture(const std::string& path);
+    GLuint getTexture(const std::string& path);
+    void unloadTexture(const std::string& path);
+    void unloadAll();
 
 private:
-    std::map<std::string, Shader> shaders_;
+    std::map<std::string, GLuint> textures;
+    GLuint createPlaceholderTexture();
 };
+
+}

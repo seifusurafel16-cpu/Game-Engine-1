@@ -1,32 +1,48 @@
 #pragma once
 
+#include "GameObject.h"
 #include <memory>
 #include <vector>
+#include <string>
+#include <nlohmann/json.hpp>
 
-#include "GameObject.h"
-
-class SimpleActor : public GameObject {
-public:
-    explicit SimpleActor(const Vec3& position = Vec3(0.0f, 0.0f, 0.0f));
-    ~SimpleActor() override;
-
-    void update(float deltaTime) override;
-    void render() override;
-
-private:
-    float rotation_ = 0.0f;
-};
+namespace GameEngine {
 
 class Scene {
 public:
-    Scene();
-    ~Scene();
+    Scene(const std::string& name = "Scene");
+    ~Scene() = default;
 
-    void addGameObject(std::shared_ptr<GameObject> object);
+    const std::string& getName() const { return sceneName; }
+    void setName(const std::string& name) { sceneName = name; }
+
+    std::shared_ptr<Node> createNode(const std::string& name, NodeType type = NodeType::Node);
+    void removeNode(std::shared_ptr<Node> node);
+    void addNode(std::shared_ptr<Node> node);
+
+    std::shared_ptr<Node> getRootNode() { return rootNode; }
+    const std::shared_ptr<Node>& getRootNode() const { return rootNode; }
+
+    std::shared_ptr<Camera3D> getMainCamera() const { return mainCamera; }
+    void setMainCamera(std::shared_ptr<Camera3D> camera) { mainCamera = camera; }
+
+    std::vector<std::shared_ptr<Light>>& getLights() { return lights; }
+    const std::vector<std::shared_ptr<Light>>& getLights() const { return lights; }
+
     void update(float deltaTime);
     void render();
-    void clear();
+
+    void serialize(const std::string& filename) const;
+    void deserialize(const std::string& filename);
+
+    std::shared_ptr<Node> findNodeByName(const std::string& name);
 
 private:
-    std::vector<std::shared_ptr<GameObject>> objects_;
+    std::string sceneName;
+    std::shared_ptr<Node> rootNode;
+    std::shared_ptr<Camera3D> mainCamera;
+    std::vector<std::shared_ptr<Light>> lights;
 };
+
+}
+
