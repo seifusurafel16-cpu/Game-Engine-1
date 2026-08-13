@@ -1,6 +1,6 @@
 #pragma once
 
-#include <string>
+namespace GameEngine {
 
 class Application {
 public:
@@ -9,12 +9,13 @@ public:
 
     void initialize();
     void shutdown();
-    void setWindowSize(int width, int height);
-    int width() const;
-    int height() const;
-    float aspectRatio() const;
+
+    int getWidth() const { return width; }
+    int getHeight() const { return height; }
 
 private:
-    int width_ = 1280;
-    int height_ = 720;
+    int width = 1024;
+    int height = 576;
 };
+
+}

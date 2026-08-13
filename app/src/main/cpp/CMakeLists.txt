@@ -6,6 +6,23 @@ set(CMAKE_CXX_STANDARD 17)
 set(CMAKE_CXX_STANDARD_REQUIRED ON)
 set(CMAKE_CXX_EXTENSIONS OFF)
 
+# Download external dependencies
+include(FetchContent)
+
+# Fetch GLM
+FetchContent_Declare(glm
+    URL https://github.com/g-truc/glm/releases/download/0.9.9.8/glm-0.9.9.8.zip
+    SOURCE_DIR ${CMAKE_CURRENT_BINARY_DIR}/glm-src
+)
+
+# Fetch nlohmann/json
+FetchContent_Declare(json
+    URL https://github.com/nlohmann/json/releases/download/v3.11.2/json.tar.xz
+    SOURCE_DIR ${CMAKE_CURRENT_BINARY_DIR}/nlohmann_json-src
+)
+
+FetchContent_MakeAvailable(glm json)
+
 add_library(gameengine_native SHARED
     native-lib.cpp
     engine/Engine.cpp
@@ -31,7 +48,8 @@ find_library(ANDROID_GLES_LIB GLESv3)
 target_include_directories(gameengine_native PRIVATE
     ${CMAKE_CURRENT_SOURCE_DIR}
     ${CMAKE_CURRENT_SOURCE_DIR}/engine
-    ${CMAKE_CURRENT_SOURCE_DIR}/platform
+    ${CMAKE_CURRENT_BINARY_DIR}/glm-src
+    ${CMAKE_CURRENT_BINARY_DIR}/nlohmann_json-src/include
 )
 
 target_link_libraries(gameengine_native

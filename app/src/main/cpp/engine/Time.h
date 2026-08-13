@@ -2,18 +2,25 @@
 
 #include <chrono>
 
+namespace GameEngine {
+
 class Time {
 public:
     Time();
-    ~Time();
+    ~Time() = default;
 
-    void reset();
     void update();
-    float deltaTime() const;
-    float elapsedTime() const;
+    void reset();
+
+    float getDeltaTime() const { return deltaTime; }
+    float getTotalTime() const { return totalTime; }
+    float getFrameRate() const { return frameRate; }
 
 private:
-    std::chrono::steady_clock::time_point lastFrameTime_;
-    float deltaTime_ = 0.0f;
-    float elapsedTime_ = 0.0f;
+    float deltaTime = 0.0f;
+    float totalTime = 0.0f;
+    float frameRate = 60.0f;
+    std::chrono::high_resolution_clock::time_point lastTime;
 };
+
+}

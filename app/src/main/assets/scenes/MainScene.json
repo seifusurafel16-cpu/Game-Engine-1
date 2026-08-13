@@ -1,0 +1,49 @@
+{
+  "sceneName": "MainScene",
+  "root": {
+    "name": "Root",
+    "nodeType": 0,
+    "active": true,
+    "position": [0.0, 0.0, 0.0],
+    "rotation": [0.0, 0.0, 0.0],
+    "scale": [1.0, 1.0, 1.0],
+    "children": [
+      {
+        "name": "Camera3D",
+        "nodeType": 6,
+        "active": true,
+        "position": [0.0, 5.0, 10.0],
+        "rotation": [-0.3, 0.0, 0.0],
+        "scale": [1.0, 1.0, 1.0],
+        "children": []
+      },
+      {
+        "name": "DirectionalLight",
+        "nodeType": 7,
+        "active": true,
+        "position": [0.0, 0.0, 0.0],
+        "rotation": [-0.785, -0.785, 0.0],
+        "scale": [1.0, 1.0, 1.0],
+        "children": []
+      },
+      {
+        "name": "Cube",
+        "nodeType": 4,
+        "active": true,
+        "position": [0.0, 1.0, 0.0],
+        "rotation": [0.0, 0.0, 0.0],
+        "scale": [1.0, 1.0, 1.0],
+        "children": []
+      },
+      {
+        "name": "Ground",
+        "nodeType": 4,
+        "active": true,
+        "position": [0.0, 0.0, 0.0],
+        "rotation": [0.0, 0.0, 0.0],
+        "scale": [20.0, 0.1, 20.0],
+        "children": []
+      }
+    ]
+  }
+}

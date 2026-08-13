@@ -1,16 +1,17 @@
 #pragma once
 
 #include <string>
-#include <unordered_map>
+#include <memory>
+
+namespace GameEngine {
 
 class AssetManager {
 public:
     AssetManager();
     ~AssetManager();
-
-    bool loadTextFile(const std::string& path, std::string& output);
-    void clear();
-
-private:
-    std::unordered_map<std::string, std::string> cache_;
+    
+    std::string loadAsset(const std::string& path);
+    void unloadAsset(const std::string& path);
 };
+
+}
